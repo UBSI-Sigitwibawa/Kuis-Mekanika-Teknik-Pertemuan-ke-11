@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuis Gaya Friksi — Mekanika Teknik Pertemuan 11</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg:       #0d1117;
+    --surface:  #161c26;
+    --card:     #1c2433;
+    --border:   #2a3547;
+    --accent:   #f5c518;
+    --accent2:  #3b82f6;
+    --green:    #22c55e;
+    --red:      #ef4444;
+    --text:     #e2e8f0;
+    --muted:    #8b9ab0;
+    --radius:   10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, #0d1117 0%, #1a2035 60%, #0d1117 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 28px 32px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      -55deg,
+      transparent,
+      transparent 30px,
+      rgba(245,197,24,.03) 30px,
+      rgba(245,197,24,.03) 31px
+    );
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: #000;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 2px;
+    padding: 3px 12px;
+    border-radius: 2px;
+    margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: clamp(22px, 4vw, 36px);
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .header h1 span { color: var(--accent); }
+  .header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+    letter-spacing: .5px;
+  }
+
+  /* ── CONTAINER ── */
+  .container { max-width: 860px; margin: 0 auto; padding: 32px 20px 60px; }
+
+  /* ── IDENTITY FORM ── */
+  .identity-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px 32px;
+    margin-bottom: 28px;
+  }
+  .identity-card h2 {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media(max-width:560px){ .form-grid{ grid-template-columns:1fr; } }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .form-group input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+  .form-group input:focus { border-color: var(--accent2); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .progress-bar-outer {
+    flex: 1;
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width .4s ease;
+  }
+  .progress-label { font-size: 12px; color: var(--muted); white-space: nowrap; font-weight: 500; }
+
+  /* ── QUESTION CARD ── */
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 26px 28px;
+    margin-bottom: 18px;
+    transition: border-color .25s;
+    position: relative;
+  }
+  .question-card.answered { border-color: var(--accent2); }
+  .question-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .question-text {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 11px 15px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .option-label:hover { background: rgba(59,130,246,.08); border-color: var(--accent2); }
+  .option-label input[type="radio"] { display: none; }
+  .option-dot {
+    width: 18px; height: 18px; min-width: 18px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    margin-top: 1px;
+    transition: background .15s, border-color .15s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .option-dot::after {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  input[type="radio"]:checked ~ .option-dot { border-color: var(--accent); }
+  input[type="radio"]:checked ~ .option-dot::after { opacity: 1; }
+  .option-label:has(input:checked) { background: rgba(245,197,24,.07); border-color: var(--accent); }
+  .option-text { font-size: 14px; line-height: 1.5; color: var(--text); padding-top: 1px; }
+
+  /* Review mode styles */
+  .option-label.correct { background: rgba(34,197,94,.12); border-color: var(--green) !important; }
+  .option-label.wrong   { background: rgba(239,68,68,.12);  border-color: var(--red) !important; }
+  .option-label.correct .option-text { color: var(--green); font-weight: 600; }
+  .option-label.wrong   .option-text { color: var(--red); }
+
+  .explanation {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: rgba(59,130,246,.08);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 6px 6px 0;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: none;
+  }
+  .explanation.show { display: block; }
+
+  /* ── BUTTON ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 28px;
+    border-radius: 7px;
+    font-family: 'Inter', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    letter-spacing: .5px;
+    transition: transform .1s, box-shadow .2s;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent) 0%, #e6b800 100%);
+    color: #000;
+    box-shadow: 0 4px 16px rgba(245,197,24,.3);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(245,197,24,.4); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent2); }
+  .btn-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 32px;
+  }
+
+  /* ── RESULT ── */
+  #result-section { display: none; }
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 36px 32px;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+  .score-ring {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 6px solid var(--border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .score-ring::before {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 6px solid transparent;
+    border-top-color: var(--accent);
+    border-right-color: var(--accent);
+  }
+  .score-num {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .score-denom { font-size: 12px; color: var(--muted); }
+  .result-grade {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin: 8px 0 4px;
+  }
+  .result-desc { font-size: 14px; color: var(--muted); }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+  }
+  .stat-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    text-align: center;
+  }
+  .stat-chip .num { font-size: 22px; font-weight: 700; font-family: 'Rajdhani', sans-serif; }
+  .stat-chip .lbl { font-size: 11px; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .stat-chip.correct .num { color: var(--green); }
+  .stat-chip.wrong   .num { color: var(--red); }
+
+  /* ── ALREADY DONE SCREEN ── */
+  #done-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .done-icon { font-size: 64px; margin-bottom: 16px; }
+  .done-title {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .done-sub { color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* ── STICKY ACTION BAR ── */
+  .sticky-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(13,17,23,0.97);
+    border-top: 2px solid var(--accent);
+    backdrop-filter: blur(10px);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    z-index: 999;
+    flex-wrap: wrap;
+    box-shadow: 0 -4px 24px rgba(0,0,0,.5);
+  }
+  .sticky-bar .bar-info {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .sticky-bar .bar-info span { color: var(--accent); font-weight: 700; }
+  body { padding-bottom: 80px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-badge">MEKANIKA TEKNIK · PERTEMUAN KE-11</div>
+  <h1>KUIS <span>GAYA FRIKSI</span></h1>
+  <p>Dosen: Sigit Wibawa, S.T., M.T. &nbsp;·&nbsp; Universitas Bina Sarana Informatika</p>
+</div>
+
+<div class="container">
+
+  <!-- ALREADY DONE -->
+  <div id="done-screen">
+    <div class="done-icon">🔒</div>
+    <div class="done-title">Kuis Telah Dikerjakan</div>
+    <div class="done-sub">
+      Anda sudah mengerjakan kuis ini sebelumnya.<br>
+      Kuis hanya dapat dikerjakan <strong>1 kali</strong>.<br><br>
+      Silakan hubungi dosen jika terdapat kesalahan.
+    </div>
+  </div>
+
+  <!-- MAIN QUIZ -->
+  <div id="quiz-main">
+
+    <!-- Identity -->
+    <div class="identity-card" id="identity-section">
+      <h2>📋 Data Mahasiswa</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Nama Lengkap</label>
+          <input type="text" id="inp-nama" placeholder="Masukkan nama lengkap">
+        </div>
+        <div class="form-group">
+          <label>NIM</label>
+          <input type="text" id="inp-nim" placeholder="Contoh: 12345678">
+        </div>
+        <div class="form-group">
+          <label>Kelas</label>
+          <input type="text" id="inp-kelas" placeholder="Contoh: 73.2A.24">
+        </div>
+        <div class="form-group">
+          <label>Tanggal</label>
+          <input type="date" id="inp-tanggal">
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progress-wrap" style="display:none">
+      <div class="progress-bar-outer">
+        <div class="progress-bar-inner" id="progress-bar" style="width:0%"></div>
+      </div>
+      <div class="progress-label" id="progress-label">0 / 30</div>
+    </div>
+
+    <!-- Questions container -->
+    <div id="questions-container"></div>
+
+    <!-- Actions -->
+    <div class="btn-actions" id="btn-start-wrap">
+      <button class="btn btn-primary" onclick="startQuiz()">▶ Mulai Kuis</button>
+    </div>
+
+    <div class="btn-actions" id="btn-submit-wrap" style="display:none">
+      <button class="btn btn-primary" onclick="submitQuiz()">✔ Kumpulkan Jawaban</button>
+    </div>
+
+    <!-- Result -->
+    <div id="result-section">
+      <div class="result-card" id="result-card">
+        <div class="score-ring">
+          <div class="score-num" id="score-num">0</div>
+          <div class="score-denom">dari 100</div>
+        </div>
+        <div class="result-grade" id="result-grade"></div>
+        <div class="result-desc"  id="result-desc"></div>
+        <div class="stats-row">
+          <div class="stat-chip correct"><div class="num" id="stat-correct">0</div><div class="lbl">Benar</div></div>
+          <div class="stat-chip wrong">  <div class="num" id="stat-wrong">0</div>  <div class="lbl">Salah</div></div>
+          <div class="stat-chip"><div class="num" id="stat-pct" style="color:var(--accent)">0%</div><div class="lbl">Akurasi</div></div>
+        </div>
+      </div>
+      <div class="btn-actions">
+        <button class="btn btn-primary"   onclick="downloadPDF()">⬇ Download Hasil PDF</button>
+        <button class="btn btn-secondary" onclick="showReview()">🔍 Review Jawaban</button>
+      </div>
+      <div id="review-section" style="display:none; margin-top:28px;"></div>
+    </div>
+
+  </div><!-- end quiz-main -->
+</div><!-- end container -->
+
+<!-- STICKY ACTION BAR -->
+<div class="sticky-bar" id="sticky-submit" style="display:none;">
+  <div class="bar-info">Terjawab: <span id="sticky-count">0</span> / 30</div>
+  <button class="btn btn-primary" onclick="submitQuiz()" style="padding:11px 24px;font-size:13px;">
+    ✔ Kumpulkan Jawaban
+  </button>
+</div>
+
+<div class="sticky-bar" id="sticky-pdf" style="display:none;">
+  <div class="bar-info">Kuis selesai! Simpan hasil Anda:</div>
+  <button class="btn btn-primary" onclick="downloadPDF()" style="padding:11px 24px;font-size:13px;">
+    ⬇ Download Hasil PDF
+  </button>
+  <button class="btn btn-secondary" onclick="showReview()" style="padding:11px 20px;font-size:13px;">
+    🔍 Review Jawaban
+  </button>
+</div>
+
+<script>
+// ── STORAGE KEY ──────────────────────────────────────────────
+const STORAGE_KEY = 'kuis_gaya_friksi_p11_bsi_done';
+
+// ── QUESTIONS ────────────────────────────────────────────────
+const questions = [
+  {
+    q: "Apa definisi yang paling tepat dari gaya friksi (gaya gesek)?",
+    opts: [
+      "Gaya yang mendorong benda ke arah geraknya",
+      "Gaya tak kasat mata yang muncul ketika dua permukaan saling bersentuhan dan bergerak relatif satu sama lain",
+      "Gaya gravitasi yang bekerja pada benda di bidang miring",
+      "Gaya normal yang tegak lurus permukaan bidang"
+    ],
+    ans: 1,
+    exp: "Gaya friksi adalah gaya resistif yang muncul di antarmuka dua permukaan yang berkontak dan bergerak (atau berusaha bergerak) relatif satu sama lain."
+  },
+  {
+    q: "Arah gaya gesek selalu …",
+    opts: [
+      "Searah dengan arah gerak benda",
+      "Tegak lurus terhadap permukaan kontak",
+      "Berlawanan dengan arah gerak benda",
+      "Searah dengan gaya normal"
+    ],
+    ans: 2,
+    exp: "Salah satu karakteristik kunci gaya gesek adalah arahnya selalu berlawanan dengan arah gerak benda (atau arah yang akan dituju benda)."
+  },
+  {
+    q: "Faktor utama yang memengaruhi besarnya gaya gesek adalah …",
+    opts: [
+      "Warna dan suhu permukaan benda",
+      "Luas area kontak dan kecepatan benda",
+      "Koefisien gesek (μ) dan gaya normal (N)",
+      "Massa jenis material dan viskositas udara"
+    ],
+    ans: 2,
+    exp: "Rumus dasar gaya gesek adalah f = μN, di mana μ adalah koefisien gesek (menggambarkan kekasaran permukaan) dan N adalah gaya normal."
+  },
+  {
+    q: "Manakah dari berikut ini yang merupakan 4 jenis gaya gesek yang benar?",
+    opts: [
+      "Statis, Dinamis, Rotasi, Translasi",
+      "Statis, Kinetis, Gulir, Fluida",
+      "Statis, Elastis, Plastis, Fluida",
+      "Kinetis, Aerodinamis, Hidrostatik, Gulir"
+    ],
+    ans: 1,
+    exp: "Empat jenis gaya gesek yang dibahas dalam materi adalah: Gesek Statis, Gesek Kinetis, Gesek Gulir, dan Gesek Fluida."
+  },
+  {
+    q: "Gaya gesek statis adalah …",
+    opts: [
+      "Gaya gesek yang bekerja ketika benda meluncur di atas permukaan",
+      "Gaya yang menahan benda untuk tetap diam dan mengimbangi gaya luar hingga titik puncaknya",
+      "Gaya hambat aerodinamis pada benda yang bergerak di udara",
+      "Gaya gesek pada benda yang menggelinding di atas permukaan"
+    ],
+    ans: 1,
+    exp: "Gesek statis bekerja pada benda yang diam, menahan benda agar tidak bergerak dengan mengimbangi gaya luar secara presisi hingga batas maksimumnya."
+  },
+  {
+    q: "Apa yang dimaksud dengan 'Gaya Gesek Statis Maksimum'?",
+    opts: [
+      "Gaya gesek saat benda bergerak dengan kecepatan maksimum",
+      "Batas absolut gaya gesek statis; jika terlampaui, benda mulai meluncur",
+      "Nilai koefisien gesek statis dikalikan luas permukaan",
+      "Gaya normal terbesar yang dapat ditahan oleh permukaan"
+    ],
+    ans: 1,
+    exp: "Gesek statis memiliki batas absolut yang disebut 'Gaya Gesek Statis Maksimum'. Jika gaya luar melampaui batas ini, benda akan mulai bergerak (meluncur)."
+  },
+  {
+    q: "Mengapa lemari lebih mudah didorong setelah mulai bergerak dibandingkan saat masih diam?",
+    opts: [
+      "Karena massa lemari berkurang saat bergerak",
+      "Karena gaya gesek kinetis nilainya hampir selalu lebih kecil daripada gaya gesek statis maksimum",
+      "Karena gaya normal berkurang setelah benda bergerak",
+      "Karena koefisien gesek kinetis nilainya lebih besar dari statis"
+    ],
+    ans: 1,
+    exp: "Nilai gesek kinetis hampir selalu lebih kecil daripada gesek statis maksimum. Inilah mengapa benda lebih mudah digerakkan setelah mulai meluncur."
+  },
+  {
+    q: "Gaya gesek kinetis bekerja pada kondisi …",
+    opts: [
+      "Benda diam dan gaya luar belum mencapai ambang batas",
+      "Benda bergerak (meluncur) melintasi permukaan dengan v > 0 m/s",
+      "Benda menggelinding di atas permukaan datar",
+      "Benda melayang dalam fluida tanpa menyentuh permukaan"
+    ],
+    ans: 1,
+    exp: "Gesek kinetis mengambil alih tepat pada milidetik setelah benda mulai bergerak (meluncur) melintasi permukaan."
+  },
+  {
+    q: "Sifat nilai gaya gesek kinetis selama benda bergerak adalah …",
+    opts: [
+      "Terus meningkat seiring pertambahan kecepatan",
+      "Terus menurun hingga nol saat kecepatan konstan",
+      "Relatif konstan selama benda bergerak",
+      "Bergantung mutlak pada luas permukaan kontak"
+    ],
+    ans: 2,
+    exp: "Salah satu karakteristik gesek kinetis adalah nilainya relatif konstan selama benda bergerak, berbeda dengan gesek statis yang bersifat adaptif."
+  },
+  {
+    q: "Gaya gesek gulir terjadi ketika …",
+    opts: [
+      "Benda meluncur cepat di atas permukaan licin",
+      "Benda seperti bola, roda, atau silinder menggelinding di atas permukaan (bukan meluncur)",
+      "Benda menembus medium cair atau gas",
+      "Benda diam tetapi dikenai gaya dorongan eksternal"
+    ],
+    ans: 1,
+    exp: "Gesek gulir adalah gaya gesek sekunder yang terjadi ketika sebuah benda berbentuk bulat (bola, roda, silinder) menggelinding di atas permukaan, bukan meluncur."
+  },
+  {
+    q: "Mengapa gesek gulir menghasilkan resistensi yang jauh lebih kecil dibandingkan gesek kinetis (geser)?",
+    opts: [
+      "Karena area kontak lebih besar pada benda bulat",
+      "Karena koefisien gesek gulir nilainya lebih besar dari kinetis",
+      "Karena area kontak mikroskopis terus berganti, bukan terseret",
+      "Karena benda bulat memiliki massa yang lebih ringan"
+    ],
+    ans: 2,
+    exp: "Pada gesek gulir, titik kontak mikroskopis terus berganti setiap saat (bukan diseret). Inilah keunggulan kunci yang membuatnya jauh lebih efisien."
+  },
+  {
+    q: "Gaya gesek fluida (drag) dipengaruhi oleh …",
+    opts: [
+      "Koefisien gesek statis dan gaya normal permukaan",
+      "Viskositas fluida, kecepatan gerak benda, dan profil aerodinamis benda",
+      "Massa benda dan percepatan gravitasi semata",
+      "Suhu lingkungan dan tekanan atmosfer saja"
+    ],
+    ans: 1,
+    exp: "Gesek fluida atau drag dipengaruhi oleh viskositas (kekentalan) fluida, kecepatan gerak benda, serta profil aerodinamis (bentuk) benda tersebut."
+  },
+  {
+    q: "Apa yang dimaksud dengan viskositas dalam konteks gaya gesek fluida?",
+    opts: [
+      "Massa jenis fluida per satuan volume",
+      "Kekentalan atau ketahanan internal suatu fluida terhadap aliran",
+      "Tekanan yang diberikan fluida pada dinding wadahnya",
+      "Kecepatan aliran fluida di sekitar benda padat"
+    ],
+    ans: 1,
+    exp: "Viskositas adalah ukuran kekentalan fluida, yaitu resistensi internal fluida terhadap deformasi atau aliran — salah satu faktor penentu besarnya drag fluida."
+  },
+  {
+    q: "Rumus matematis dasar gaya gesek adalah …",
+    opts: [
+      "f = m × a",
+      "f = μ × N",
+      "f = ½ × m × v²",
+      "f = G × m₁ × m₂ / r²"
+    ],
+    ans: 1,
+    exp: "Rumus dasar gaya gesek adalah f = μN, di mana f adalah gaya gesek (N), μ adalah koefisien gesek (tanpa satuan), dan N adalah gaya normal (N)."
+  },
+  {
+    q: "Dalam rumus f = μN, simbol μ (mu) merepresentasikan …",
+    opts: [
+      "Massa benda dalam kilogram",
+      "Kecepatan gerak benda dalam m/s",
+      "Koefisien gesek — parameter tanpa satuan yang menggambarkan kekasaran permukaan",
+      "Momentum linear benda"
+    ],
+    ans: 2,
+    exp: "μ (mu) adalah koefisien gesek, parameter tanpa satuan yang merepresentasikan 'DNA fisik' dari dua permukaan yang bertabrakan — nilainya hanya bisa diperoleh melalui eksperimen."
+  },
+  {
+    q: "Gaya normal (N) pada benda yang terletak di bidang datar (tanpa kemiringan) sama dengan …",
+    opts: [
+      "Setengah dari berat benda",
+      "Berat benda itu sendiri: N = m × g",
+      "Gaya dorong yang diberikan pada benda",
+      "Nol, karena bidang tidak memberikan gaya apapun"
+    ],
+    ans: 1,
+    exp: "Pada bidang datar horizontal, gaya normal sama dengan berat benda: N = m × g. Gaya ini merupakan reaksi permukaan tegak lurus terhadap benda."
+  },
+  {
+    q: "Sebuah balok bermassa 10 kg berada di bidang datar (g = 10 m/s²). Koefisien gesek μ = 0,3. Berapakah gaya geseknya?",
+    opts: [
+      "10 Newton",
+      "30 Newton",
+      "100 Newton",
+      "300 Newton"
+    ],
+    ans: 1,
+    exp: "Langkah 1: N = m × g = 10 × 10 = 100 N. Langkah 2: f = μ × N = 0,3 × 100 = 30 N. Sesuai contoh simulasi pada materi."
+  },
+  {
+    q: "Mengapa nilai koefisien gesek (μ) tidak dapat dihitung murni dari rumus teori fisika dasar?",
+    opts: [
+      "Karena μ bergantung pada kecepatan yang sulit diprediksi secara teoritis",
+      "Karena μ adalah parameter empiris yang hanya bisa diperoleh melalui pengujian laboratorium",
+      "Karena μ selalu bernilai 0 pada permukaan yang sempurna",
+      "Karena μ bergantung pada massa benda yang terus berubah"
+    ],
+    ans: 1,
+    exp: "Koefisien gesek adalah murni parameter empiris — 'DNA fisik' dari dua permukaan. Nilainya hanya bisa diketahui dengan mengujinya di laboratorium, bukan dari rumus teori."
+  },
+  {
+    q: "Berdasarkan tabel koefisien gesek, pasangan material manakah yang memiliki nilai μ statis tertinggi?",
+    opts: [
+      "Baja – Baja (kering): μ = 0,74",
+      "Karet – Beton (kering): μ = 1,00",
+      "Baja – Baja (dilumasi): μ = 0,16",
+      "Teflon – Teflon: μ = 0,04"
+    ],
+    ans: 1,
+    exp: "Dari friction heatmap pada materi, Karet-Beton (kering) memiliki nilai μ statis tertinggi sebesar 1,00 — inilah mengapa ban karet dapat mencengkeram aspal kering dengan sangat baik."
+  },
+  {
+    q: "Apa yang terjadi pada nilai koefisien gesek karet-beton saat kondisi basah?",
+    opts: [
+      "Meningkat dari 0,70 menjadi 1,00",
+      "Tetap sama pada nilai 1,00",
+      "Menurun dari 1,00 (kering) menjadi 0,70 (basah)",
+      "Menjadi nol karena air menghilangkan gesekan"
+    ],
+    ans: 2,
+    exp: "Data laboratorium menunjukkan bahwa karet-beton kering μ = 1,00 turun menjadi μ = 0,70 saat basah. Penurunan ini signifikan karena air bertindak sebagai pelumas."
+  },
+  {
+    q: "Pada eksperimen bidang miring (inclined plane method), koefisien gesek statis diperoleh dari rumus …",
+    opts: [
+      "μₛ = sin θ",
+      "μₛ = cos θ",
+      "μₛ = tan θ",
+      "μₛ = mg sin θ / cos θ²"
+    ],
+    ans: 2,
+    exp: "Dari kesetimbangan pada bidang miring: mg sin θ = μN dan N = mg cos θ, sehingga μₛ = tan θ. Jika balok meluncur pada θ = 30°, maka μₛ = tan 30° ≈ 0,577."
+  },
+  {
+    q: "Pada metode bidang miring, sudut θ yang dicatat adalah …",
+    opts: [
+      "Sudut minimum sebelum benda menempel pada permukaan",
+      "Sudut tepat pada milidetik pertama balok kehilangan grip dan mulai meluncur bebas",
+      "Sudut saat kecepatan benda mencapai maksimum",
+      "Sudut 45° sebagai nilai standar internasional"
+    ],
+    ans: 1,
+    exp: "Dalam protokol eksperimen, kemiringan dinaikkan perlahan dan dicatat sudut eksak θ pada milidetik pertama balok kehilangan grip dan mulai meluncur bebas."
+  },
+  {
+    q: "Pada fenomena aquaplaning (jalan basah), apa yang secara mekanis terjadi?",
+    opts: [
+      "Ban meluas dan luas kontaknya bertambah besar",
+      "Air bertindak sebagai pelumas dadakan, menurunkan koefisien gesek dari ≈0,8 menjadi ≈0,4",
+      "Gaya normal berkurang karena kendaraan terangkat oleh tekanan air",
+      "Gesek gulir ban meningkat akibat air yang masuk ke alur ban"
+    ],
+    ans: 1,
+    exp: "Air memisahkan ban dari aspal dan bertindak sebagai pelumas, menurunkan μ dari ≈0,8 (kering) menjadi ≈0,4 (basah), yang berarti jarak pengereman berlipat ganda."
+  },
+  {
+    q: "Mengapa sepatu sprinter dirancang dengan gerigi (spikes) yang tajam?",
+    opts: [
+      "Untuk meningkatkan gesek fluida dengan udara agar lebih cepat",
+      "Untuk mengurangi berat total sepatu sehingga atlet lebih ringan",
+      "Untuk memaksa penetrasi ke lintasan karet, meningkatkan interlocking mekanis dan gesek statis",
+      "Untuk menciptakan efek hydroplane pada lintasan basah"
+    ],
+    ans: 2,
+    exp: "Gerigi (spikes) memaksa penetrasi ke lintasan karet, menciptakan interlocking mekanis yang meningkatkan gesek statis, sehingga energi propulsi tidak terbuang ke arah belakang."
+  },
+  {
+    q: "Dalam desain industri penerbangan, insinyur berusaha untuk …",
+    opts: [
+      "Memaksimalkan gesek fluida (drag) agar pesawat lebih stabil",
+      "Meminimalkan koefisien gesek fluida (aerodinamika) pada bodi pesawat",
+      "Meningkatkan viskositas udara di sekitar sayap untuk tambahan lift",
+      "Mengubah gesek gulir menjadi gesek kinetis pada landing gear"
+    ],
+    ans: 1,
+    exp: "Desain material bodi pesawat dibentuk secara obsesif untuk membelah udara dan meminimalkan koefisien gesek fluida (aerodinamika), sehingga drag berkurang dan efisiensi bahan bakar meningkat."
+  },
+  {
+    q: "Teknologi bearing (bantalan peluru) dalam mesin menggantikan …",
+    opts: [
+      "Gesek gulir menjadi gesek statis yang lebih kuat",
+      "Gesek kinetis (geser) menjadi gesek gulir yang jauh lebih ringan",
+      "Gesek fluida menjadi gesek kinetis yang lebih terkontrol",
+      "Gesek statis menjadi gesek fluida agar lebih efisien"
+    ],
+    ans: 1,
+    exp: "Bearing atau bantalan peluru mengubah gesek kinetis (geser) yang boros energi menjadi gesek gulir yang jauh lebih ringan, sehingga keausan dan kerugian energi berkurang drastis."
+  },
+  {
+    q: "Dampak negatif friksi kinetis ekstrem pada mesin logam yang bergesekan adalah …",
+    opts: [
+      "Menurunkan gaya normal secara signifikan",
+      "Meningkatkan koefisien gesek statis seketika",
+      "Keausan mekanis, suhu ekstrem (>200°C), dan inefisiensi energi",
+      "Menyebabkan gesek gulir menjadi tidak terkontrol"
+    ],
+    ans: 2,
+    exp: "Friksi kinetis ekstrem pada komponen mesin menyebabkan: (1) keausan mekanis yang mengikis logam, (2) suhu ekstrem >200°C yang merusak material, dan (3) pemborosan energi karena energi terbuang sebagai panas."
+  },
+  {
+    q: "Pelumasan (oli/grease) pada mesin bekerja dengan cara …",
+    opts: [
+      "Meningkatkan kekasaran permukaan logam agar lebih kuat",
+      "Menciptakan lapisan fluida mikro yang mencegah kontak logam-ke-logam langsung",
+      "Mengubah gesek gulir menjadi gesek statis yang lebih terkontrol",
+      "Menghilangkan gaya normal antar komponen mesin"
+    ],
+    ans: 1,
+    exp: "Pelumas menciptakan lapisan fluida mikro di antara permukaan logam, mencegah kontak langsung logam-ke-logam, sehingga keausan dan panas akibat friksi berkurang drastis."
+  },
+  {
+    q: "Mengapa kegagalan sistem sirkulasi oli pada mesin berbahan bakar berakibat fatal dalam hitungan menit?",
+    opts: [
+      "Karena oli berfungsi sebagai sumber bahan bakar utama mesin",
+      "Karena tanpa pelumasan, gesek kinetis ekstrem muncul, menyebabkan keausan cepat dan suhu ekstrem yang merusak piston",
+      "Karena oli mendinginkan udara masuk mesin secara langsung",
+      "Karena oli berfungsi mengatur tekanan bahan bakar injektor"
+    ],
+    ans: 1,
+    exp: "Tanpa sirkulasi oli, kontak logam-ke-logam langsung terjadi. Gesek kinetis ekstrem menghasilkan keausan cepat dan suhu >200°C, yang dapat menghancurkan piston dan dinding silinder dalam hitungan menit."
+  },
+  {
+    q: "Manakah pernyataan yang BENAR tentang hubungan gaya gesek statis maksimum dan gesek kinetis?",
+    opts: [
+      "Gesek kinetis selalu lebih besar dari gesek statis maksimum",
+      "Gesek statis maksimum selalu lebih besar atau sama dengan gesek kinetis",
+      "Gesek statis dan kinetis selalu bernilai sama untuk material yang sama",
+      "Gesek kinetis tidak dipengaruhi oleh gaya normal"
+    ],
+    ans: 1,
+    exp: "Secara umum: f_s(maks) ≥ f_k. Inilah mengapa benda lebih mudah digeser setelah mulai bergerak — karena gesek kinetis nilainya lebih kecil dari gesek statis maksimum yang harus diatasi untuk memulai gerakan."
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────
+let quizStarted = false;
+let quizSubmitted = false;
+
+// ── INIT ──────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  // Check if already done
+  if (localStorage.getItem(STORAGE_KEY)) {
+    document.getElementById('quiz-main').style.display = 'none';
+    document.getElementById('done-screen').style.display = 'block';
+    return;
+  }
+  // Set today's date
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('inp-tanggal').value = today;
+});
+
+// ── START QUIZ ────────────────────────────────────────────────
+function startQuiz() {
+  const nama   = document.getElementById('inp-nama').value.trim();
+  const nim    = document.getElementById('inp-nim').value.trim();
+  const kelas  = document.getElementById('inp-kelas').value.trim();
+  const tgl    = document.getElementById('inp-tanggal').value;
+
+  if (!nama || !nim || !kelas || !tgl) {
+    alert('⚠ Harap lengkapi semua data mahasiswa terlebih dahulu!');
+    return;
+  }
+
+  quizStarted = true;
+  document.getElementById('btn-start-wrap').style.display = 'none';
+  document.getElementById('progress-wrap').style.display  = 'flex';
+  document.getElementById('btn-submit-wrap').style.display = 'flex';
+  document.getElementById('sticky-submit').style.display  = 'flex';
+
+  // Lock identity fields
+  ['inp-nama','inp-nim','inp-kelas','inp-tanggal'].forEach(id => {
+    document.getElementById(id).disabled = true;
+  });
+
+  renderQuestions();
+}
+
+// ── RENDER QUESTIONS ──────────────────────────────────────────
+function renderQuestions() {
+  const container = document.getElementById('questions-container');
+  container.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `qcard-${qi}`;
+
+    const opts = q.opts.map((opt, oi) => `
+      <label class="option-label" id="opt-${qi}-${oi}">
+        <input type="radio" name="q${qi}" value="${oi}" onchange="onAnswer(${qi})">
+        <span class="option-dot"></span>
+        <span class="option-text">${String.fromCharCode(65+oi)}. ${opt}</span>
+      </label>
+    `).join('');
+
+    card.innerHTML = `
+      <div class="question-num">Soal ${qi+1} dari ${questions.length}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">${opts}</div>
+      <div class="explanation" id="exp-${qi}">${q.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  updateProgress();
+}
+
+// ── ANSWER HANDLER ────────────────────────────────────────────
+function onAnswer(qi) {
+  document.getElementById(`qcard-${qi}`).classList.add('answered');
+  updateProgress();
+}
+
+function updateProgress() {
+  let answered = 0;
+  questions.forEach((_, qi) => {
+    if (document.querySelector(`input[name="q${qi}"]:checked`)) answered++;
+  });
+  const pct = Math.round(answered / questions.length * 100);
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = `${answered} / ${questions.length}`;
+  const sc = document.getElementById('sticky-count');
+  if (sc) sc.textContent = answered;
+}
+
+// ── SUBMIT ────────────────────────────────────────────────────
+function submitQuiz() {
+  // Validate all answered
+  let unanswered = [];
+  questions.forEach((_, qi) => {
+    if (!document.querySelector(`input[name="q${qi}"]:checked`)) unanswered.push(qi+1);
+  });
+
+  if (unanswered.length > 0) {
+    const msg = unanswered.length <= 5
+      ? `Soal ${unanswered.join(', ')} belum dijawab.`
+      : `${unanswered.length} soal belum dijawab.`;
+    alert(`⚠ ${msg}\nHarap jawab semua soal sebelum mengumpulkan.`);
+    // Scroll to first unanswered
+    document.getElementById(`qcard-${unanswered[0]-1}`).scrollIntoView({behavior:'smooth', block:'center'});
+    return;
+  }
+
+  if (!confirm('Apakah Anda yakin ingin mengumpulkan jawaban?\nKuis ini hanya dapat dikerjakan 1 kali!')) return;
+
+  quizSubmitted = true;
+
+  // Calculate score
+  let correct = 0;
+  const userAnswers = [];
+  questions.forEach((q, qi) => {
+    const sel = parseInt(document.querySelector(`input[name="q${qi}"]:checked`).value);
+    userAnswers.push(sel);
+    if (sel === q.ans) correct++;
+  });
+
+  const score = Math.round(correct / questions.length * 100);
+  const wrong = questions.length - correct;
+
+  // Save to localStorage
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({
+    nama: document.getElementById('inp-nama').value.trim(),
+    nim:  document.getElementById('inp-nim').value.trim(),
+    kelas:document.getElementById('inp-kelas').value.trim(),
+    tanggal: document.getElementById('inp-tanggal').value,
+    score, correct, wrong, userAnswers,
+    submittedAt: new Date().toISOString()
+  }));
+
+  // Show result
+  document.getElementById('btn-submit-wrap').style.display = 'none';
+  document.getElementById('progress-wrap').style.display   = 'none';
+  document.getElementById('questions-container').innerHTML = '';
+  document.getElementById('result-section').style.display  = 'block';
+  document.getElementById('sticky-submit').style.display   = 'none';
+  document.getElementById('sticky-pdf').style.display      = 'flex';
+
+  // Fill result card
+  document.getElementById('score-num').textContent   = score;
+  document.getElementById('stat-correct').textContent = correct;
+  document.getElementById('stat-wrong').textContent   = wrong;
+  document.getElementById('stat-pct').textContent     = score + '%';
+
+  const grade = getGrade(score);
+  document.getElementById('result-grade').textContent = `Nilai: ${grade.letter}`;
+  document.getElementById('result-grade').style.color = grade.color;
+  document.getElementById('result-desc').textContent  = grade.desc;
+
+  // Scroll to result
+  document.getElementById('result-section').scrollIntoView({behavior:'smooth'});
+
+  // Store for review
+  window._userAnswers = userAnswers;
+}
+
+function getGrade(score) {
+  if (score >= 80) return { letter: 'A', color: '#22c55e', desc: 'Sangat Baik — Pemahaman materi sangat komprehensif!' };
+  if (score >= 70) return { letter: 'B', color: '#3b82f6', desc: 'Baik — Pemahaman materi sudah baik.' };
+  if (score >= 60) return { letter: 'C', color: '#f59e0b', desc: 'Cukup — Perlu pendalaman beberapa konsep.' };
+  if (score >= 50) return { letter: 'D', color: '#f97316', desc: 'Kurang — Disarankan mengulang materi.' };
+  return { letter: 'E', color: '#ef4444', desc: 'Tidak Lulus — Wajib mengulang materi secara menyeluruh.' };
+}
+
+// ── REVIEW ───────────────────────────────────────────────────
+function showReview() {
+  const sec = document.getElementById('review-section');
+  if (sec.style.display === 'block') { sec.style.display = 'none'; return; }
+
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  const ua = saved.userAnswers;
+  let html = '<h3 style="font-family:Rajdhani,sans-serif;font-size:18px;color:var(--accent);letter-spacing:1px;margin-bottom:18px;">🔍 REVIEW JAWABAN</h3>';
+
+  questions.forEach((q, qi) => {
+    const userAns = ua[qi];
+    const isCorrect = userAns === q.ans;
+
+    html += `<div class="question-card" style="margin-bottom:16px;">
+      <div class="question-num">Soal ${qi+1} — ${isCorrect ? '<span style="color:var(--green)">✔ BENAR</span>' : '<span style="color:var(--red)">✘ SALAH</span>'}</div>
+      <div class="question-text">${q.q}</div>
+      <div class="options">`;
+
+    q.opts.forEach((opt, oi) => {
+      let cls = '';
+      if (oi === q.ans) cls = 'correct';
+      else if (oi === userAns && !isCorrect) cls = 'wrong';
+      html += `<div class="option-label ${cls}" style="cursor:default;">
+        <span class="option-text">${String.fromCharCode(65+oi)}. ${opt}</span>
+      </div>`;
+    });
+
+    html += `</div>
+      <div class="explanation show">💡 ${q.exp}</div>
+    </div>`;
+  });
+
+  sec.innerHTML = html;
+  sec.style.display = 'block';
+  sec.scrollIntoView({behavior:'smooth'});
+}
+
+// ── PDF ───────────────────────────────────────────────────────
+function downloadPDF() {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+  const W = 210; const margin = 20;
+  let y = 0;
+
+  const newPage = () => { doc.addPage(); y = 20; };
+  const checkPage = (need = 10) => { if (y + need > 280) newPage(); };
+
+  // ── Cover ──
+  doc.setFillColor(13, 17, 23);
+  doc.rect(0, 0, W, 297, 'F');
+
+  // accent bar
+  doc.setFillColor(245, 197, 24);
+  doc.rect(0, 0, W, 3, 'F');
+  doc.rect(0, 294, W, 3, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(245, 197, 24);
+  doc.text('UNIVERSITAS BINA SARANA INFORMATIKA', W/2, 22, {align:'center'});
+
+  doc.setFontSize(24);
+  doc.setTextColor(255, 255, 255);
+  doc.text('HASIL KUIS', W/2, 50, {align:'center'});
+
+  doc.setFontSize(16);
+  doc.setTextColor(245, 197, 24);
+  doc.text('GAYA FRIKSI (GAYA GESEK)', W/2, 62, {align:'center'});
+
+  doc.setFontSize(10);
+  doc.setTextColor(139, 154, 176);
+  doc.text('Mekanika Teknik — Pertemuan ke-11', W/2, 72, {align:'center'});
+
+  // Score circle area
+  doc.setDrawColor(245, 197, 24);
+  doc.setLineWidth(1.5);
+  doc.circle(W/2, 110, 22);
+
+  doc.setFontSize(26);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(245, 197, 24);
+  doc.text(String(saved.score), W/2, 115, {align:'center'});
+
+  doc.setFontSize(9);
+  doc.setTextColor(139, 154, 176);
+  doc.text('dari 100', W/2, 122, {align:'center'});
+
+  const grade = getGrade(saved.score);
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(255, 255, 255);
+  doc.text(`NILAI: ${grade.letter}`, W/2, 140, {align:'center'});
+
+  doc.setFontSize(9);
+  doc.setTextColor(139, 154, 176);
+  doc.text(grade.desc, W/2, 148, {align:'center'});
+
+  // Stats row
+  const stats = [
+    {label:'BENAR', val: saved.correct, col:[34,197,94]},
+    {label:'SALAH', val: saved.wrong,   col:[239,68,68]},
+    {label:'TOTAL SOAL', val: questions.length, col:[59,130,246]}
+  ];
+  stats.forEach((s, i) => {
+    const bx = 30 + i * 55;
+    doc.setFillColor(28, 36, 51);
+    doc.roundedRect(bx, 158, 48, 22, 3, 3, 'F');
+    doc.setFontSize(14);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...s.col);
+    doc.text(String(s.val), bx+24, 168, {align:'center'});
+    doc.setFontSize(7);
+    doc.setTextColor(139,154,176);
+    doc.text(s.label, bx+24, 175, {align:'center'});
+  });
+
+  // Identity
+  doc.setFillColor(22, 28, 38);
+  doc.roundedRect(margin, 192, W - margin*2, 52, 4, 4, 'F');
+
+  const fields = [
+    ['Nama Lengkap', saved.nama],
+    ['NIM',          saved.nim],
+    ['Kelas',        saved.kelas],
+    ['Tanggal',      saved.tanggal]
+  ];
+  fields.forEach((f, i) => {
+    const row = 200 + i * 10;
+    doc.setFontSize(8);
+    doc.setFont('helvetica','normal');
+    doc.setTextColor(139,154,176);
+    doc.text(f[0], margin + 8, row);
+    doc.setTextColor(226,232,240);
+    doc.setFont('helvetica','bold');
+    doc.text(f[1], margin + 55, row);
+  });
+
+  doc.setFontSize(8);
+  doc.setFont('helvetica','normal');
+  doc.setTextColor(60,70,90);
+  doc.text(`Dosen: Ir.Sigit Wibawa, S.T., M.T.`, W/2, 256, {align:'center'});
+  doc.text(`Dokumen digenerate otomatis oleh sistem kuis BSI`, W/2, 262, {align:'center'});
+
+  // ── Detail per soal ──
+  newPage();
+  doc.setFillColor(13,17,23);
+  doc.rect(0,0,W,297,'F');
+  doc.setFillColor(245,197,24);
+  doc.rect(0,0,W,3,'F');
+
+  doc.setFontSize(12);
+  doc.setFont('helvetica','bold');
+  doc.setTextColor(245,197,24);
+  doc.text('DETAIL JAWABAN PER SOAL', margin, y);
+  y += 10;
+
+  doc.setDrawColor(42,53,71);
+  doc.setLineWidth(.3);
+  doc.line(margin, y, W-margin, y);
+  y += 7;
+
+  questions.forEach((q, qi) => {
+    const userAns = saved.userAnswers[qi];
+    const isCorrect = userAns === q.ans;
+
+    checkPage(35);
+    if (y > 20) {
+      doc.setFillColor(13,17,23);
+      // ensure bg on new pages already set
+    }
+
+    // soal header
+    const hColor = isCorrect ? [34,197,94] : [239,68,68];
+    doc.setFontSize(8);
+    doc.setFont('helvetica','bold');
+    doc.setTextColor(...hColor);
+    doc.text(`${isCorrect?'✔':'✘'} Soal ${qi+1}`, margin, y);
+    y += 5;
+
+    doc.setTextColor(226,232,240);
+    doc.setFont('helvetica','normal');
+    doc.setFontSize(8);
+    const qLines = doc.splitTextToSize(q.q, W - margin*2 - 4);
+    checkPage(qLines.length * 4 + 20);
+    doc.text(qLines, margin+2, y);
+    y += qLines.length * 4 + 2;
+
+    // options
+    q.opts.forEach((opt, oi) => {
+      checkPage(8);
+      let tColor = [100,116,139];
+      const prefix = String.fromCharCode(65+oi) + '. ';
+      if (oi === q.ans) { tColor = [34,197,94]; doc.setFont('helvetica','bold'); }
+      else if (oi === userAns && !isCorrect) { tColor = [239,68,68]; doc.setFont('helvetica','normal'); }
+      else { doc.setFont('helvetica','normal'); }
+      doc.setTextColor(...tColor);
+      doc.setFontSize(7.5);
+      const oLines = doc.splitTextToSize(prefix + opt, W - margin*2 - 8);
+      doc.text(oLines, margin+6, y);
+      y += oLines.length * 3.8 + 1;
+    });
+
+    // explanation
+    checkPage(12);
+    doc.setFont('helvetica','italic');
+    doc.setFontSize(7);
+    doc.setTextColor(100,120,160);
+    const expLines = doc.splitTextToSize('💡 ' + q.exp, W - margin*2 - 4);
+    doc.text(expLines, margin+2, y);
+    y += expLines.length * 3.5 + 6;
+
+    doc.setDrawColor(30,40,55);
+    doc.setLineWidth(.2);
+    doc.line(margin, y, W-margin, y);
+    y += 5;
+  });
+
+  // Footer on last page
+  doc.setFontSize(7);
+  doc.setTextColor(60,70,90);
+  doc.text(`Dosen: Sigit Wibawa, S.T., M.T. | BSI | Mekanika Teknik Pertemuan 11`, W/2, 290, {align:'center'});
+
+  const fname = `Kuis_GayaFriksi_${saved.nim}_${saved.nama.replace(/ /g,'_')}.pdf`;
+  doc.save(fname);
+}
+</script>
+</body>
+</html>
